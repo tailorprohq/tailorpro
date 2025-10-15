@@ -152,7 +152,7 @@ class _RoleSelectionScreenState extends State<RoleSelectionScreen>
     await prefs.setString('selectedRole', _selectedRole!);
 
     if (!mounted) return;
-    Navigator.pushNamed(context, '/register',
+    Navigator.pushNamed(context, '/role_onboarding_screen',
         arguments: {'role': _selectedRole});
   }
 
