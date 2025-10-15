@@ -1,2 +1,26 @@
 # This is a generated file; do not edit or check into version control.
+audioplayers=/Users/vicdave/.pub-cache/hosted/pub.dev/audioplayers-0.20.1/
+cloud_firestore=/Users/vicdave/.pub-cache/hosted/pub.dev/cloud_firestore-4.14.0/
+cloud_firestore_web=/Users/vicdave/.pub-cache/hosted/pub.dev/cloud_firestore_web-3.9.0/
+firebase_auth=/Users/vicdave/.pub-cache/hosted/pub.dev/firebase_auth-4.16.0/
+firebase_auth_web=/Users/vicdave/.pub-cache/hosted/pub.dev/firebase_auth_web-5.8.13/
+firebase_core=/Users/vicdave/.pub-cache/hosted/pub.dev/firebase_core-2.24.2/
+firebase_core_web=/Users/vicdave/.pub-cache/hosted/pub.dev/firebase_core_web-2.10.0/
+firebase_storage=/Users/vicdave/.pub-cache/hosted/pub.dev/firebase_storage-11.6.0/
+firebase_storage_web=/Users/vicdave/.pub-cache/hosted/pub.dev/firebase_storage_web-3.6.17/
 flutter_native_splash=/Users/vicdave/.pub-cache/hosted/pub.dev/flutter_native_splash-2.2.19/
+path_provider=/Users/vicdave/.pub-cache/hosted/pub.dev/path_provider-2.1.1/
+path_provider_android=/Users/vicdave/.pub-cache/hosted/pub.dev/path_provider_android-2.2.1/
+path_provider_foundation=/Users/vicdave/.pub-cache/hosted/pub.dev/path_provider_foundation-2.3.1/
+path_provider_linux=/Users/vicdave/.pub-cache/hosted/pub.dev/path_provider_linux-2.2.1/
+path_provider_windows=/Users/vicdave/.pub-cache/hosted/pub.dev/path_provider_windows-2.2.1/
+shared_preferences=/Users/vicdave/.pub-cache/hosted/pub.dev/shared_preferences-2.2.2/
+shared_preferences_android=/Users/vicdave/.pub-cache/hosted/pub.dev/shared_preferences_android-2.2.1/
+shared_preferences_foundation=/Users/vicdave/.pub-cache/hosted/pub.dev/shared_preferences_foundation-2.3.4/
+shared_preferences_linux=/Users/vicdave/.pub-cache/hosted/pub.dev/shared_preferences_linux-2.3.2/
+shared_preferences_web=/Users/vicdave/.pub-cache/hosted/pub.dev/shared_preferences_web-2.2.1/
+shared_preferences_windows=/Users/vicdave/.pub-cache/hosted/pub.dev/shared_preferences_windows-2.3.2/
+video_player=/Users/vicdave/.pub-cache/hosted/pub.dev/video_player-2.7.2/
+video_player_android=/Users/vicdave/.pub-cache/hosted/pub.dev/video_player_android-2.4.10/
+video_player_avfoundation=/Users/vicdave/.pub-cache/hosted/pub.dev/video_player_avfoundation-2.4.11/
+video_player_web=/Users/vicdave/.pub-cache/hosted/pub.dev/video_player_web-2.0.17/
