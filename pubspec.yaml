@@ -74,7 +74,9 @@ flutter:
     - assets/onboarding/client/slide1.png
     - assets/onboarding/client/slide2.png
     - assets/onboarding/client/slide3.png
-    - assets/onboarding/tailor/
+    - assets/onboarding/tailor/slide1.png
+    - assets/onboarding/tailor/slide2.png
+    - assets/onboarding/tailor/slide3.png
 
 flutter_native_splash:
 

@@ -1,5 +1,6 @@
 // lib/screens/shared/role_selection_screen.dart
 import 'package:flutter/material.dart';
+import 'package:tailorpro/screens/shared/role_onboarding/role_onboarding_screen.dart';
 import 'package:video_player/video_player.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter/services.dart';
@@ -148,12 +149,15 @@ class _RoleSelectionScreenState extends State<RoleSelectionScreen>
 
   Future<void> _onCreateAccount() async {
     if (_selectedRole == null) return;
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString('selectedRole', _selectedRole!);
 
     if (!mounted) return;
-    Navigator.pushNamed(context, '/role_onboarding_screen',
-        arguments: {'role': _selectedRole});
+
+    // ✅ Use named route with arguments instead of MaterialPageRoute
+    Navigator.pushNamed(
+      context,
+      '/roleOnboarding',
+      arguments: {'role': _selectedRole!},
+    );
   }
 
   @override
