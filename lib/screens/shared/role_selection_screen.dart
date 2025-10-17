@@ -31,7 +31,6 @@ class _RoleSelectionScreenState extends State<RoleSelectionScreen>
   Alignment _rolePanAlign = Alignment.center;
   Alignment _rolePanPrevAlign = Alignment.center;
 
-  // micro interactions
   late final AnimationController _ctaController;
   late final Animation<double> _ctaAnimation;
 
@@ -40,7 +39,6 @@ class _RoleSelectionScreenState extends State<RoleSelectionScreen>
     super.initState();
     WidgetsBinding.instance.addObserver(this);
 
-    // CTA entrance animation (subtle fade + slide up)
     _ctaController = AnimationController(
       vsync: this,
       duration: AppDurations.medium,
@@ -48,7 +46,6 @@ class _RoleSelectionScreenState extends State<RoleSelectionScreen>
     _ctaAnimation =
         CurvedAnimation(parent: _ctaController, curve: Curves.easeOut);
 
-    // 🎬 Default intro video
     _defaultController = VideoPlayerController.asset(
       RoleConstants.defaultVideo,
       videoPlayerOptions: VideoPlayerOptions(mixWithOthers: true),
@@ -62,7 +59,6 @@ class _RoleSelectionScreenState extends State<RoleSelectionScreen>
           ..play();
       });
 
-    // 🎬 Role video
     _roleController = VideoPlayerController.asset(
       RoleConstants.roleVideo,
       videoPlayerOptions: VideoPlayerOptions(mixWithOthers: true),
@@ -79,7 +75,6 @@ class _RoleSelectionScreenState extends State<RoleSelectionScreen>
         debugPrint("Stack trace: $st");
       });
 
-    // Kick CTA entrance after a short delay so it feels layered
     Future.delayed(const Duration(milliseconds: 700), () {
       if (mounted) _ctaController.forward();
     });
@@ -120,10 +115,8 @@ class _RoleSelectionScreenState extends State<RoleSelectionScreen>
       _rolePanAlign = nextAlign;
     });
 
-    // pause intro video
     if (_defaultController.value.isPlaying) await _defaultController.pause();
 
-    // show loader if initializing role video takes too long
     if (!_roleController.value.isInitialized) {
       Future.delayed(AppDurations.fast, () {
         if (mounted && !_roleController.value.isInitialized) {
@@ -141,38 +134,42 @@ class _RoleSelectionScreenState extends State<RoleSelectionScreen>
       setState(() => _showVideoLoader = false);
     }
 
-    // micro-feedback: CTA pops in when role selected
     _ctaController.forward();
-
     _roleController.play();
   }
 
   Future<void> _onCreateAccount() async {
     if (_selectedRole == null) return;
 
+    await HapticFeedback.lightImpact();
+    await Future<void>.delayed(const Duration(milliseconds: 150));
+
     if (!mounted) return;
 
-    // ✅ Use named route with arguments instead of MaterialPageRoute
-    Navigator.pushNamed(
-      context,
-      '/roleOnboarding',
-      arguments: {'role': _selectedRole!},
-    );
+    Navigator.of(context).push(PageRouteBuilder<void>(
+      transitionDuration: const Duration(milliseconds: 700),
+      reverseTransitionDuration: const Duration(milliseconds: 400),
+      pageBuilder: (_, animation, secondaryAnimation) => FadeTransition(
+        opacity: CurvedAnimation(parent: animation, curve: Curves.easeInOut),
+        child: SlideTransition(
+          position: Tween<Offset>(
+            begin: const Offset(0, 0.08),
+            end: Offset.zero,
+          ).animate(CurvedAnimation(parent: animation, curve: Curves.easeOut)),
+          child: RoleOnboardingScreen(role: _selectedRole!),
+        ),
+      ),
+    ));
   }
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        backgroundColor: AppColors.primaryDark, // brand background
+        backgroundColor: AppColors.primaryDark,
         body: Stack(
           fit: StackFit.expand,
           children: [
-            // Video area with gentle parallax and soft dark overlay for text readability
             _buildVideoArea(),
-
-            // soft bottom gradient to anchor controls (brand-aligned)
             _buildBottomGradient(),
-
-            // Controls area
             Align(
               alignment: Alignment.bottomCenter,
               child: SafeArea(
@@ -205,8 +202,6 @@ class _RoleSelectionScreenState extends State<RoleSelectionScreen>
           ],
         ),
       );
-
-  // ======= Sub-widgets =======
 
   Widget _buildHeader() {
     String text;
@@ -326,7 +321,6 @@ class _RoleSelectionScreenState extends State<RoleSelectionScreen>
           decoration: BoxDecoration(
             color: isSelected ? AppColors.textPrimary : Colors.transparent,
             borderRadius: BorderRadius.circular(36),
-            // ❌ Removed individual button border
           ),
           child: Center(
             child: Text(
@@ -372,11 +366,19 @@ class _RoleSelectionScreenState extends State<RoleSelectionScreen>
             shadowColor: Colors.black54,
             textStyle: RoleSelectionTextStyles.button,
           ),
-          onPressed: _onCreateAccount,
-          child: Text(
-            'Create account as ${_selectedRole == 'tailor' ? 'Tailor' : 'Client'}',
-            style: RoleSelectionTextStyles.button
-                .copyWith(color: AppColors.textPrimary),
+          onPressed: () async {
+            await HapticFeedback.selectionClick();
+            await Future<void>.delayed(const Duration(milliseconds: 120));
+            await _onCreateAccount();
+          },
+          child: AnimatedSwitcher(
+            duration: const Duration(milliseconds: 400),
+            child: Text(
+              'Create account as ${_selectedRole == 'tailor' ? 'Tailor' : 'Client'}',
+              key: ValueKey(_selectedRole),
+              style: RoleSelectionTextStyles.button
+                  .copyWith(color: AppColors.textPrimary),
+            ),
           ),
         ),
       ),
@@ -400,7 +402,6 @@ class _RoleSelectionScreenState extends State<RoleSelectionScreen>
         ],
       );
 
-  // ======= Video Area =======
   Widget _buildVideoArea() {
     if (!_defaultController.value.isInitialized) {
       return Image.asset(
@@ -411,7 +412,6 @@ class _RoleSelectionScreenState extends State<RoleSelectionScreen>
       );
     }
 
-    // Parallax + crossfade between intro and role video
     return AnimatedCrossFade(
       duration: AppDurations.medium,
       crossFadeState:
@@ -431,7 +431,6 @@ class _RoleSelectionScreenState extends State<RoleSelectionScreen>
       );
     }
 
-    // Slight overlay to match brand tones (soft gold tint)
     return Stack(
       fit: StackFit.expand,
       children: [
@@ -445,10 +444,7 @@ class _RoleSelectionScreenState extends State<RoleSelectionScreen>
             ),
           ),
         ),
-        Container(
-          color: Colors.black.withOpacity(0.18),
-        ),
-        // subtle top-left glow (brand gold)
+        Container(color: Colors.black.withOpacity(0.18)),
         Positioned(
           left: -60,
           top: -60,
