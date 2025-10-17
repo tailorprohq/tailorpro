@@ -6,6 +6,7 @@ import 'package:tailorpro/screens/shared/animated_splash_screen.dart';
 import 'package:tailorpro/screens/shared/onboarding.dart';
 import 'package:tailorpro/screens/auth/login_screen.dart';
 import 'package:tailorpro/screens/shared/role_selection_screen.dart';
+import 'package:tailorpro/screens/shared/role_onboarding/role_onboarding_screen.dart';
 
 // 🎨 TailorPro Global Theme
 import 'package:tailorpro/theme/app_theme.dart';
@@ -14,7 +15,7 @@ void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
   // 🧩 Toggle between test mode and production mode
-  const bool isTestMode = true; // 🔁 Change to `true` during testing
+  const bool isTestMode = true; // 🔁 Change to `false` for production
 
   final prefs = await SharedPreferences.getInstance();
 
@@ -51,12 +52,22 @@ class TailorProApp extends StatelessWidget {
   Widget build(BuildContext context) => MaterialApp(
         title: 'TailorPro',
         debugShowCheckedModeBanner: false,
-
-        // 🎨 Use centralized global theme
         theme: AppTheme.lightTheme,
         darkTheme: AppTheme.darkTheme,
         themeMode: ThemeMode.light,
 
+        // ✅ Add named routes for navigation
+        routes: {
+          '/roleOnboarding': (context) {
+            final args = ModalRoute.of(context)?.settings.arguments
+                as Map<String, dynamic>?;
+            final String role = (args?['role'] as String?) ?? 'client';
+            return RoleOnboardingScreen(role: role);
+          },
+          '/register': (context) => const LoginScreen(),
+        },
+
+        // 🧭 Launch logic
         home: AnimatedSplashScreen(
           nextScreen: _getNextScreen(),
         ),
