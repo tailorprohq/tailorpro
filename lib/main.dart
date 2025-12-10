@@ -8,6 +8,11 @@ import 'package:tailorpro/screens/auth/login_screen.dart';
 import 'package:tailorpro/screens/shared/role_selection_screen.dart';
 import 'package:tailorpro/screens/shared/role_onboarding/role_onboarding_screen.dart';
 
+// 🧭 Dashboards
+import 'package:tailorpro/screens/dashboards/dashboard_router.dart';
+import 'package:tailorpro/screens/dashboards/tailor_dashboard.dart';
+import 'package:tailorpro/screens/dashboards/customer_dashboard.dart';
+
 // 🎨 TailorPro Global Theme
 import 'package:tailorpro/theme/app_theme.dart';
 
@@ -65,6 +70,11 @@ class TailorProApp extends StatelessWidget {
             return RoleOnboardingScreen(role: role);
           },
           '/register': (context) => const LoginScreen(),
+
+          // 🧭 New dashboard routes
+          '/dashboardRouter': (_) => const DashboardRouter(),
+          '/tailorDashboard': (_) => const TailorDashboard(),
+          '/customerDashboard': (_) => const CustomerDashboard(),
         },
 
         // 🧭 Launch logic

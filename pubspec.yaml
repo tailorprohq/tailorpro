@@ -62,6 +62,7 @@ flutter:
     - assets/animations/Sewing machine.json
     - assets/animations/Sewing tools.json
     - assets/animations/Grow.json
+    - assets/animations/success_check.json
     - assets/onboarding/onboarding1.jpeg
     - assets/onboarding/onboarding2.jpeg
     - assets/onboarding/onboarding3.jpeg

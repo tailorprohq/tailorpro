@@ -1,58 +1,82 @@
-import 'dart:async';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class AuthService {
-  static const String _userRoleKey = 'user_role';
-  static const String _userEmailKey = 'user_email';
-  static const String _isLoggedInKey = 'is_logged_in';
-
-  /// Register user (mocked)
+  // ✅ Register user (simulate)
   Future<bool> registerUser({
-    required String role,
+    required String name,
     required String email,
+    required String phone,
     required String password,
+    required String role,
   }) async {
-    // Simulate network delay
-    await Future<void>.delayed(const Duration(seconds: 2));
-
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(_userRoleKey, role);
-    await prefs.setString(_userEmailKey, email);
-    await prefs.setBool(_isLoggedInKey, true);
-
-    return true; // Success
+    await prefs.setString('userName', name);
+    await prefs.setString('userEmail', email);
+    await prefs.setString('userPhone', phone);
+    await prefs.setString('userRole', role);
+    await prefs.setBool('isLoggedIn', true);
+    await prefs.setString('userPassword', password);
+    await prefs.setBool('registrationComplete', true); // ✅ Added
+    return true;
   }
 
-  /// Login user (mocked)
+  // ✅ Login user
   Future<bool> loginUser({
     required String email,
     required String password,
   }) async {
     final prefs = await SharedPreferences.getInstance();
-    final savedEmail = prefs.getString(_userEmailKey);
+    final savedEmail = prefs.getString('userEmail');
+    final savedPassword = prefs.getString('userPassword');
 
-    if (savedEmail == email) {
-      await prefs.setBool(_isLoggedInKey, true);
+    if (savedEmail == email && savedPassword == password) {
+      await prefs.setBool('isLoggedIn', true);
       return true;
     }
     return false;
   }
 
-  /// Logout user
-  Future<void> logoutUser() async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.clear();
-  }
-
-  /// Check if logged in
+  // ✅ Check login state
   Future<bool> isLoggedIn() async {
     final prefs = await SharedPreferences.getInstance();
-    return prefs.getBool(_isLoggedInKey) ?? false;
+    return prefs.getBool('isLoggedIn') ?? false;
   }
 
-  /// Get current role
-  Future<String?> getUserRole() async {
+  // ✅ Logout user
+  Future<void> logout() async {
     final prefs = await SharedPreferences.getInstance();
-    return prefs.getString(_userRoleKey);
+    await prefs.setBool('isLoggedIn', false);
+  }
+
+  // ✅ Fetch user details
+  Future<Map<String, String?>> getUserData() async {
+    final prefs = await SharedPreferences.getInstance();
+    return <String, String?>{
+      'name': prefs.getString('userName'),
+      'email': prefs.getString('userEmail'),
+      'role': prefs.getString('userRole'),
+      'phone': prefs.getString('userPhone'),
+    };
+  }
+
+  // ✅ New flags for onboarding & registration tracking
+  Future<bool> isOnboardingComplete() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getBool('onboardingComplete') ?? false;
+  }
+
+  Future<void> setOnboardingComplete() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool('onboardingComplete', true);
+  }
+
+  Future<bool> isRegistrationComplete() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getBool('registrationComplete') ?? false;
+  }
+
+  Future<void> resetAll() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.clear();
   }
 }

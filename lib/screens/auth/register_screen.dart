@@ -1,98 +1,135 @@
 import 'package:flutter/material.dart';
-import 'package:tailorpro/services/auth_service.dart';
-import 'package:tailorpro/widgets/custom_text_field.dart';
+import 'package:tailorpro/theme/app_colors.dart';
 
-class RegisterScreen extends StatefulWidget {
-  final String role; // "Tailor" or "Client"
-  const RegisterScreen({super.key, required this.role});
+class RegistrationScreen extends StatefulWidget {
+  final String role;
+  const RegistrationScreen({super.key, required this.role});
 
   @override
-  State<RegisterScreen> createState() => _RegisterScreenState();
+  State<RegistrationScreen> createState() => _RegistrationScreenState();
 }
 
-class _RegisterScreenState extends State<RegisterScreen> {
-  final _formKey = GlobalKey<FormState>();
-  final _authService = AuthService();
+class _RegistrationScreenState extends State<RegistrationScreen> {
+  @override
+  Widget build(BuildContext context) {
+    final bool isTailor = widget.role.toLowerCase() == 'tailor';
+    final Color accentColor =
+        isTailor ? Colors.amberAccent : const Color(0xFF00C6FF);
 
-  final _emailController = TextEditingController();
-  final _passwordController = TextEditingController();
-  bool _loading = false;
+    return Scaffold(
+      backgroundColor: AppColors.backgroundDark,
+      body: Stack(
+        children: [
+          // 🌈 Gradient Background
+          Container(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                colors: isTailor
+                    ? [const Color(0xFF1B1B1B), const Color(0xFF3A2F00)]
+                    : [const Color(0xFF001F3F), const Color(0xFF000000)],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              ),
+            ),
+          ),
 
-  Future<void> _register() async {
-    if (!_formKey.currentState!.validate()) return;
+          SafeArea(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  // 🧵 Header
+                  Text(
+                    isTailor
+                        ? 'Join TailorPro as a Tailor'
+                        : 'Join TailorPro as a Client',
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 24,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  const SizedBox(height: 30),
 
-    setState(() => _loading = true);
+                  // 🖋️ Form Container (UI shell)
+                  Container(
+                    padding: const EdgeInsets.all(20),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withOpacity(0.05),
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(color: Colors.white.withOpacity(0.1)),
+                    ),
+                    child: Column(
+                      children: [
+                        _buildTextField("Full Name"),
+                        if (isTailor) _buildTextField("Business Name"),
+                        if (isTailor) _buildTextField("Specialty"),
+                        if (!isTailor) _buildTextField("Email"),
+                        _buildTextField("Phone Number"),
+                        _buildTextField("Password", obscureText: true),
+                        _buildTextField("Confirm Password", obscureText: true),
+                      ],
+                    ),
+                  ),
 
-    bool success = await _authService.registerUser(
-      role: widget.role,
-      email: _emailController.text.trim(),
-      password: _passwordController.text.trim(),
+                  const SizedBox(height: 30),
+
+                  // 🟣 Register Button
+                  ElevatedButton(
+                    onPressed: () {}, // We'll handle logic later
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: accentColor,
+                      padding: const EdgeInsets.symmetric(vertical: 16),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                    ),
+                    child: const Text(
+                      "Register",
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+
+                  const SizedBox(height: 16),
+                  TextButton(
+                    onPressed: () {
+                      Navigator.pop(context);
+                    },
+                    child: const Text(
+                      "Already have an account? Log in",
+                      style: TextStyle(color: Colors.white70),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
     );
-
-    setState(() => _loading = false);
-
-    if (success && mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Registration successful!')),
-      );
-      Navigator.pushReplacementNamed(context, '/dashboard');
-    } else {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Registration failed. Try again.')),
-      );
-    }
   }
 
-  @override
-  Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(
-          title: Text('${widget.role} Registration'),
-        ),
-        body: Padding(
-          padding: const EdgeInsets.all(16.0),
-          child: Form(
-            key: _formKey,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Welcome ${widget.role}!',
-                  style: const TextStyle(
-                    fontSize: 22,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                const SizedBox(height: 10),
-                Text(
-                  'Please enter your details to get started.',
-                  style: TextStyle(color: Colors.grey[700]),
-                ),
-                const SizedBox(height: 20),
-                CustomTextField(
-                  label: 'Email',
-                  controller: _emailController,
-                  keyboardType: TextInputType.emailAddress,
-                  validator: (val) =>
-                      val == null || val.isEmpty ? 'Email required' : null,
-                ),
-                CustomTextField(
-                  label: 'Password',
-                  controller: _passwordController,
-                  obscureText: true,
-                  validator: (val) =>
-                      val == null || val.length < 6 ? 'Min 6 chars' : null,
-                ),
-                const SizedBox(height: 20),
-                SizedBox(
-                  width: double.infinity,
-                  child: ElevatedButton(
-                    onPressed: _loading ? null : _register,
-                    child: _loading
-                        ? const CircularProgressIndicator(color: Colors.white)
-                        : const Text('Register'),
-                  ),
-                ),
-              ],
+  Widget _buildTextField(String label, {bool obscureText = false}) => Padding(
+        padding: const EdgeInsets.symmetric(vertical: 10),
+        child: TextField(
+          obscureText: obscureText,
+          style: const TextStyle(color: Colors.white),
+          decoration: InputDecoration(
+            labelText: label,
+            labelStyle: const TextStyle(color: Colors.white70),
+            enabledBorder: OutlineInputBorder(
+              borderSide: BorderSide(color: Colors.white.withOpacity(0.3)),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderSide: const BorderSide(color: Colors.white),
+              borderRadius: BorderRadius.circular(12),
             ),
           ),
         ),

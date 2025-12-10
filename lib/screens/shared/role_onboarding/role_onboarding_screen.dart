@@ -5,7 +5,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:tailorpro/screens/shared/role_onboarding/role_onboarding_controller.dart';
 import 'package:tailorpro/theme/app_colors.dart';
 import 'package:tailorpro/theme/app_durations.dart';
-import 'package:tailorpro/screens/auth/registration_placeholder.dart';
+import 'package:tailorpro/screens/auth/registration/registration_flow.dart';
+import 'package:tailorpro/screens/dashboards/dashboard_router.dart';
 
 class RoleOnboardingScreen extends StatefulWidget {
   final String role;
@@ -49,29 +50,36 @@ class _RoleOnboardingScreenState extends State<RoleOnboardingScreen>
 
   Future<void> _finishOnboarding() async {
     final prefs = await SharedPreferences.getInstance();
+
     await prefs.setBool('onboardingComplete', true);
     await prefs.setString('selectedRole', widget.role);
 
+    final registrationComplete = prefs.getBool('registrationComplete') ?? false;
+
     if (!mounted) return;
-    unawaited(
-      Navigator.of(context).pushReplacement(
-        PageRouteBuilder(
-          transitionDuration: const Duration(milliseconds: 800),
-          pageBuilder: (_, __, ___) =>
-              const RegistrationTransitionPlaceholder(),
-          transitionsBuilder: (_, animation, __, child) => FadeTransition(
-            opacity:
-                CurvedAnimation(parent: animation, curve: Curves.easeInOut),
-            child: SlideTransition(
-              position: Tween(
-                begin: const Offset(0.0, 0.2),
-                end: Offset.zero,
-              ).animate(CurvedAnimation(
-                parent: animation,
-                curve: Curves.easeInOutCubic,
-              )),
-              child: child,
-            ),
+
+    Widget nextScreen;
+    if (registrationComplete) {
+      nextScreen = const DashboardRouter();
+    } else {
+      nextScreen = RegistrationFlow(role: widget.role);
+    }
+
+    Navigator.of(context).pushReplacement<void, void>(
+      PageRouteBuilder<void>(
+        transitionDuration: const Duration(milliseconds: 800),
+        pageBuilder: (_, __, ___) => nextScreen,
+        transitionsBuilder: (_, animation, __, child) => FadeTransition(
+          opacity: CurvedAnimation(parent: animation, curve: Curves.easeInOut),
+          child: SlideTransition(
+            position: Tween(
+              begin: const Offset(0.0, 0.2),
+              end: Offset.zero,
+            ).animate(CurvedAnimation(
+              parent: animation,
+              curve: Curves.easeInOutCubic,
+            )),
+            child: child,
           ),
         ),
       ),
@@ -236,9 +244,8 @@ class _RoleOnboardingScreenState extends State<RoleOnboardingScreen>
                                       );
 
                                       return ShaderMask(
-                                        shaderCallback: (bounds) =>
-                                            shimmerGradient
-                                                .createShader(bounds),
+                                        shaderCallback:
+                                            shimmerGradient.createShader,
                                         child: Text(
                                           slide['title']!,
                                           textAlign: TextAlign.center,

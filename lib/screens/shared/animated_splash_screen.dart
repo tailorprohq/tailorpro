@@ -2,6 +2,13 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+// 🧩 Additions start here
+import 'package:tailorpro/screens/shared/onboarding.dart';
+import 'package:tailorpro/screens/shared/role_selection_screen.dart';
+import 'package:tailorpro/screens/dashboards/dashboard_router.dart';
+import 'package:tailorpro/services/auth_service.dart';
+// 🧩 Additions end
+
 import 'package:tailorpro/theme/app_colors.dart';
 import 'package:tailorpro/theme/app_text_styles.dart';
 import 'package:tailorpro/theme/app_durations.dart';
@@ -40,11 +47,13 @@ class _AnimatedSplashScreenState extends State<AnimatedSplashScreen>
   bool _hapticFired = false;
   bool _skipped = false;
 
+  // 🧩 Added: Auth service instance
+  final _auth = AuthService();
+
   @override
   void initState() {
     super.initState();
 
-    // Match system UI with splash background
     SystemChrome.setSystemUIOverlayStyle(
       const SystemUiOverlayStyle(
         statusBarColor: AppColors.primaryDark,
@@ -52,7 +61,6 @@ class _AnimatedSplashScreenState extends State<AnimatedSplashScreen>
       ),
     );
 
-    // Logo animation
     _logoController = AnimationController(
       duration: AppDurations.logo,
       vsync: this,
@@ -60,7 +68,6 @@ class _AnimatedSplashScreenState extends State<AnimatedSplashScreen>
     _logoFadeScale =
         CurvedAnimation(parent: _logoController, curve: Curves.easeOutBack);
 
-    // Thread
     _threadController = AnimationController(
       duration: AppDurations.thread,
       vsync: this,
@@ -68,7 +75,6 @@ class _AnimatedSplashScreenState extends State<AnimatedSplashScreen>
     _threadProgress =
         CurvedAnimation(parent: _threadController, curve: Curves.easeInOut);
 
-    // Shimmer
     _shimmerController = AnimationController(
       duration: AppDurations.shimmer,
       vsync: this,
@@ -76,7 +82,6 @@ class _AnimatedSplashScreenState extends State<AnimatedSplashScreen>
     _shimmerProgress =
         CurvedAnimation(parent: _shimmerController, curve: Curves.easeInOut);
 
-    // Needle drop
     _needleController = AnimationController(
       duration: AppDurations.needle,
       vsync: this,
@@ -84,7 +89,6 @@ class _AnimatedSplashScreenState extends State<AnimatedSplashScreen>
     _needleDrop =
         CurvedAnimation(parent: _needleController, curve: Curves.easeInOut);
 
-    // Fade out before navigating
     _fadeOutController = AnimationController(
       duration: AppDurations.fadeOut,
       vsync: this,
@@ -92,17 +96,14 @@ class _AnimatedSplashScreenState extends State<AnimatedSplashScreen>
     _fadeOut =
         CurvedAnimation(parent: _fadeOutController, curve: Curves.easeInOut);
 
-    // 🚀 Start typewriter immediately on splash load
     _startTypewriter();
 
-    // Start animations sequence
     _logoController.forward().whenComplete(() async {
       await _threadController.forward();
       await _needleController.forward();
       await _shimmerController.forward();
     });
 
-    // Haptic feedback during shimmer
     _shimmerController.addListener(() {
       if (_shimmerProgress.value > 0.45 &&
           _shimmerProgress.value < 0.55 &&
@@ -116,7 +117,6 @@ class _AnimatedSplashScreenState extends State<AnimatedSplashScreen>
   Future<void> _startTypewriter() async {
     _showCursor = true;
 
-    // Cursor blinking
     _cursorTimer = Timer.periodic(AppDurations.cursorBlink, (Timer t) {
       if (!mounted) return;
       setState(() => _showCursor = !_showCursor);
@@ -139,7 +139,8 @@ class _AnimatedSplashScreenState extends State<AnimatedSplashScreen>
       await Future<void>.delayed(const Duration(milliseconds: 500));
       await _fadeOutController.forward();
       if (mounted) {
-        await Navigator.of(context).pushReplacement(_createPremiumRoute());
+        // 🧩 NEW: Instead of blindly using nextScreen, route smartly
+        await _navigateBasedOnAuth();
       }
     }
   }
@@ -153,7 +154,43 @@ class _AnimatedSplashScreenState extends State<AnimatedSplashScreen>
     _fadeOutController.forward();
 
     if (mounted) {
-      await Navigator.of(context).pushReplacement(_createPremiumRoute());
+      await _navigateBasedOnAuth(); // 🧩 NEW: same navigation logic used
+    }
+  }
+
+  // 🧭 Smart routing logic integrated
+  Future<void> _navigateBasedOnAuth() async {
+    final user = await _auth.getUserData();
+    final isLoggedIn = await _auth.isLoggedIn();
+
+    Widget next;
+
+    if (!isLoggedIn) {
+      next = const OnboardingScreen(nextScreen: RoleSelectionScreen());
+    } else if (user['role'] == null) {
+      next = const RoleSelectionScreen();
+    } else {
+      next = const DashboardRouter();
+    }
+
+    if (mounted) {
+      await Navigator.of(context).pushReplacement<void, void>(
+        PageRouteBuilder(
+          transitionDuration: const Duration(milliseconds: 900),
+          pageBuilder: (_, __, ___) => next,
+          transitionsBuilder: (_, animation, __, child) {
+            final curved =
+                CurvedAnimation(parent: animation, curve: Curves.easeInOut);
+            final fade = Tween<double>(begin: 0.0, end: 1.0).animate(curved);
+            final scale = Tween<double>(begin: 1.05, end: 1.0).animate(curved);
+
+            return FadeTransition(
+              opacity: fade,
+              child: ScaleTransition(scale: scale, child: child),
+            );
+          },
+        ),
+      );
     }
   }
 
@@ -202,7 +239,6 @@ class _AnimatedSplashScreenState extends State<AnimatedSplashScreen>
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    // Logo with glow
                     FadeTransition(
                       opacity: _logoFadeScale,
                       child: ScaleTransition(
@@ -236,8 +272,6 @@ class _AnimatedSplashScreenState extends State<AnimatedSplashScreen>
                       ),
                     ),
                     const SizedBox(height: 20),
-
-                    // App name
                     FadeTransition(
                       opacity: _logoFadeScale,
                       child: const Text(
@@ -245,8 +279,6 @@ class _AnimatedSplashScreenState extends State<AnimatedSplashScreen>
                         style: AppTextStyles.appTitle,
                       ),
                     ),
-
-                    // GOLDEN THREAD
                     SizedBox(
                       width: 240,
                       height: 30,
@@ -264,10 +296,7 @@ class _AnimatedSplashScreenState extends State<AnimatedSplashScreen>
                         ),
                       ),
                     ),
-
                     const SizedBox(height: 10),
-
-                    // Typewriter + cursor
                     Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
@@ -282,8 +311,6 @@ class _AnimatedSplashScreenState extends State<AnimatedSplashScreen>
                   ],
                 ),
               ),
-
-              // Skip button
               Positioned(
                 bottom: 30,
                 right: 20,
